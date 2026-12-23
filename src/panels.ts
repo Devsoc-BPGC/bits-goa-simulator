@@ -7,7 +7,7 @@ import {floorLabel,interior,type Place} from './places.ts'
 import {type Shared} from './shared.ts'
 import {displayHour} from './sky.ts'
 import {metre} from './map.ts'
-import {el,esc,icon,key,kindIcon,portrait,round,weatherIcon,type Icon} from './view.ts'
+import {el,esc,icon,key,kindIcon,logo,portrait,round,weatherIcon,type Icon} from './view.ts'
 
 const action=(op:string,name:string,i:Icon,cls='secondary')=>`<button type="button" data-do="${op}" class="${cls}">${icon(i,18)} ${name}</button>`
 const option=(op:string,name:string,selected:boolean,data:string)=>`<button data-do="${op}" data-id="${data}" aria-pressed="${selected}">${name}</button>`
@@ -41,7 +41,8 @@ export function settings(shell:Shell,p:Preferences,audio:Soundscape,inGame:boole
       ${inGame?line('people','Shared campus','Users')+line('notes','Notice board','BookOpen'):''}
       ${document.fullscreenEnabled?line('fullscreen',document.fullscreenElement?'Exit fullscreen':'Fullscreen','Maximize'):''}
       ${line('about','About this campus','Info')}
-      ${line('credits','Open-source licences','BookOpen')}
+      ${line('credits','Credits','Heart')}
+      ${line('licenses','Open-source licences','BookOpen')}
       ${line('extract','Download map data','Download')}
     </div>
     <div class="button-row">${inGame?action('title','Title screen','ArrowLeft'):''}${action('close',inGame?'Resume':'Done','Check','primary')}</div>`)
@@ -83,6 +84,17 @@ export function controlsPanel(shell:Shell){
     ${top('Keyboard')}<div class="keys">${rows.map(([k,v])=>`<div>${key(k)}<span>${v}</span></div>`).join('')}</div>
     ${top('Photo mode')}<p>Fly with WASD, use Q and E for height, and press Space to save. On touchscreens use the arrows for height and tap the shutter.</p>
     <div class="button-row">${action('close','Got it','Check','primary')}</div>`)
+}
+
+export function creditsPanel(shell:Shell,inGame:boolean){
+  shell.modal('credits','Credits',`
+    <a class="devsoc-credit" href="https://devsoc.club/" target="_blank" rel="noopener noreferrer" aria-label="Visit DevSoc (opens in a new tab)">
+      <span>Made with ❤️ by<strong>DevSoc ${icon('ArrowUpRight',22)}</strong></span>
+      ${logo}
+    </a>
+    <h3 class="section-title">Main contributors</h3>
+    <strong class="contributor-name">Utkarsh Sharma</strong>
+    <div class="button-row">${action('settings',inGame?'Back to campus menu':'Back to settings','ArrowLeft')}</div>`)
 }
 
 export function aboutPanel(shell:Shell){

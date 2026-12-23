@@ -74,6 +74,12 @@
 .message p{color:#153531;line-height:1.37}
 #compose{display:flex;gap:8px;margin:15px 0}
 #compose button{padding:0 16px}
+.panel-body .devsoc-credit{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-radius:17px;background:var(--pine);color:var(--text);text-decoration:none;font-size:14px}
+.devsoc-credit strong{display:flex;align-items:center;gap:6px;margin-top:3px;font:700 clamp(28px,6vw,36px)/1.1 Space,DM,sans-serif;letter-spacing:-.055em}
+.devsoc-credit .ico{color:var(--gold)}
+.devsoc-credit .brand-icon{flex:none}
+.devsoc-credit:hover,.devsoc-credit:focus-visible{background:var(--green)}
+.contributor-name{display:block;font:700 22px/1.2 Space,DM,sans-serif;letter-spacing:-.04em}
 #panel.licenses{width:min(730px,100%)}
 .licenses pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;user-select:text}
 @media(max-width:600px){

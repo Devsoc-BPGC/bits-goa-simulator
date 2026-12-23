@@ -228,7 +228,7 @@ export class Simulator{
 
   action(op:string,btn?:HTMLElement){
     const s=this.shell,p=this.user,m=this.player,n=this.shared,id=btn?.dataset.id||''
-    if(['map','settings','profile','time','about','controls','journal','trails','scores','place','people','notes','chat'].includes(op)){
+    if(['map','settings','profile','time','about','credits','controls','journal','trails','scores','place','people','notes','chat'].includes(op)){
       this.controls.reset()
       m.speed=0;m.vel=[0,0]
     }
@@ -265,7 +265,8 @@ export class Simulator{
       case 'settings':panels.settings(s,p,this.sound,!this.home);break
       case 'about':panels.aboutPanel(s);break
       case 'controls':panels.controlsPanel(s);break
-      case 'credits':this.credits();break
+      case 'credits':panels.creditsPanel(s,!this.home);break
+      case 'licenses':this.licenses();break
       case 'extract':download(new Blob([JSON.stringify(this.world.dataSource)],{type:'application/json'}),'goa-osm.json');break
       case 'close':this.close();break
       case 'hide':this.hidden=!this.hidden;this.show();break
@@ -391,7 +392,7 @@ export class Simulator{
     this.shell.modal('link',place?'Place link':'Room link',`<p>Friends need access to the same server.</p><input type="text" readonly id="invite-url" value="${esc(url)}">`)
     el<HTMLInputElement>('invite-url').select()
   }
-  async credits(){
+  async licenses(){
     const embedded=el('credits-data')?.textContent
     let text=embedded
     if(!text){
