@@ -19,7 +19,7 @@ const licenses=[
 for(const name of ['three','polygon-clipping','splaytree','robust-predicates','lucide','@fontsource/anton','@fontsource-variable/space-grotesk','@fontsource-variable/dm-sans','@fontsource-variable/fraunces','ws']){
   const base='node_modules/'+name+'/'
   const version=JSON.parse(readFileSync(base+'package.json','utf8')).version
-  const file=name==='splaytree'?'README.md':name==='polygon-clipping'?'LICENSE.md':'LICENSE'
+  const file=name==='splaytree'?'Readme.md':name==='polygon-clipping'?'LICENSE.md':'LICENSE'
   const text=readFileSync(base+file,'utf8')
   const license=name==='splaytree'?text.split('## License').at(-1):text
   if(!license||license.length<100)throw new Error('Missing licence for '+name)
