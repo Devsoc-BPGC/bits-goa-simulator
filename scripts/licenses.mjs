@@ -1,7 +1,7 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 const licenses=[
 'BITS Goa Simulator · acknowledgements',
-'Map data © OpenStreetMap contributors, provided under ODbL 1.0. The local campus extract is available from About in the game and public/data/goa.json in the project.',
+'Map data © OpenStreetMap contributors, provided under ODbL 1.0. The local campus extract is available from Settings in the game and public/data/goa.json in the project.',
 'https://www.openstreetmap.org/copyright',
 'https://opendatacommons.org/licenses/odbl/1-0/',
 'Ground-level architectural reference and factual place checks against the BPGC Map tour by Darelife. Original models. No 360° photographs, tour code or tour link database distributed.',

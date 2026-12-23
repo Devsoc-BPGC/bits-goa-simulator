@@ -7,7 +7,7 @@ import {floorLabel,interior,type Place} from './places.ts'
 import {type Shared} from './shared.ts'
 import {displayHour} from './sky.ts'
 import {metre} from './map.ts'
-import {credit,el,esc,icon,key,kindIcon,portrait,round,weatherIcon,type Icon} from './view.ts'
+import {el,esc,icon,key,kindIcon,portrait,round,weatherIcon,type Icon} from './view.ts'
 
 const action=(op:string,name:string,i:Icon,cls='secondary')=>`<button type="button" data-do="${op}" class="${cls}">${icon(i,18)} ${name}</button>`
 const option=(op:string,name:string,selected:boolean,data:string)=>`<button data-do="${op}" data-id="${data}" aria-pressed="${selected}">${name}</button>`
@@ -41,6 +41,8 @@ export function settings(shell:Shell,p:Preferences,audio:Soundscape,inGame:boole
       ${inGame?line('people','Shared campus','Users')+line('notes','Notice board','BookOpen'):''}
       ${document.fullscreenEnabled?line('fullscreen',document.fullscreenElement?'Exit fullscreen':'Fullscreen','Maximize'):''}
       ${line('about','About this campus','Info')}
+      ${line('credits','Open-source licences','BookOpen')}
+      ${line('extract','Download map data','Download')}
     </div>
     <div class="button-row">${inGame?action('title','Title screen','ArrowLeft'):''}${action('close',inGame?'Resume':'Done','Check','primary')}</div>`)
 }
@@ -84,15 +86,7 @@ export function controlsPanel(shell:Shell){
 }
 
 export function aboutPanel(shell:Shell){
-  shell.modal('about','BITS Goa Simulator',`<p>An independent, unofficial 3D exploration of BITS Pilani, K K Birla Goa Campus in Zuarinagar. Inspired by the campus walks at <a href="https://pilani.space/" target="_blank" rel="noopener">pilani.space</a>.</p>
-    ${top('What’s on the map')}
-    <p>Roads and footprints are projected in metres from a local map extract. The architecture, height estimates, planting and landscape are modelled for this experience. Try the Indoors filter to walk into the library, auditorium, teaching spaces, hostels or sports halls. The room layouts and terrain are approximate. Use campus signs for real-world directions.</p>
-    <p>${credit} · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>. The <button class="link-btn" data-do="extract">map extract</button> is available under the same licence.</p>
-    <p>Ground-level views and locations checked against <a href="https://bpgcmap.vercel.app/" target="_blank" rel="noopener">BPGC Map</a> by <a href="https://github.com/Darelife/campusMap" target="_blank" rel="noopener">Darelife</a>. Interior details draw on the <a href="https://www.bits-goa.ac.in/bits-goa-campus/index.htm" target="_blank" rel="noopener">official virtual tour</a>. Street View screenshots supplied for this project helped check the outdoor details. All 3D models are original.</p>
-    <p>With reference to the <a href="https://swd.bits-goa.ac.in/media/SWD_InformationBooklet_23-24.pdf#page=2" target="_blank" rel="noopener">campus plan</a> and <a href="https://www.hafeezcontractor.com/projects/bits-pilani-k-k-birla-goa-campus-goa" target="_blank" rel="noopener">architecture notes</a>.</p>
-    ${top('Your visit')}<p>Progress and settings stay in this browser when storage is available. Joining a shared room sends your avatar, display name, optional batch, game position, scores, notes and chat to the session server. Other visitors in that room can see them. Rooms clear when everyone leaves.</p>
-    <p>Built with Three.js, Lucide, DM Sans and Fraunces.</p>
-    <div class="button-row">${action('credits','Open-source licences','BookOpen')}${action('close','Done','Check','primary')}</div>`)
+  shell.modal('about','BITS Goa Simulator','<p>3D simulator of the BITS Goa campus.</p>')
 }
 
 export function placePanel(shell:Shell,p:Place,visited:boolean,fromHome=false,places:Place[]=[]){
