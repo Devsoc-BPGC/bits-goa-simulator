@@ -40,10 +40,6 @@ At [Lawn Drive](http://127.0.0.1:5174/?place=lawn-drive), watch cars and motorbi
 
 Try **From gate to dome**, **After-class lap** and **Three mess run** from the trails panel. To improve performance, open **Esc** and select **Fast**. **Balanced** is the default.
 
-## Host on Cloudflare
-
-Follow the [Cloudflare deployment guide](CLOUDFLARE.md) for the Worker, static assets and multiplayer rooms. Friends use the same public HTTPS link. Both the standalone file and the default local server remain available.
-
 ## Run from source
 
 Use Node.js 24 and npm. In PowerShell, `npm.cmd` works if local script execution is disabled.
