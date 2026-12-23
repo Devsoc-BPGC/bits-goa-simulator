@@ -1,0 +1,14 @@
+{
+  "name": "bits-goa-cloudflare",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local --config ../wrangler.jsonc",
+    "check": "wrangler deploy --dry-run --config ../wrangler.jsonc",
+    "deploy": "wrangler deploy --config ../wrangler.jsonc",
+    "login": "wrangler login"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

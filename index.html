@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#fff9e8">
+  <meta name="description" content="Walk and cycle around a 3D version of the BITS Pilani K K Birla Goa Campus. Explore the B-Dome, the Spines, hostels, sports grounds and more.">
+  <title>BITS Goa Simulator · K K Birla Goa Campus</title>
+  <link rel="icon" href="/dome.svg" type="image/svg+xml">
+  <style>
+    body{margin:0;background:#173b3c;overflow:hidden}
+    #loading{color:#143ec6;font:500 16px/1.5 Space,Arial,sans-serif}
+    #world{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+    #loading{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:#fff9e8;z-index:100}
+    #loading strong{font:400 32px/1 Anton,Impact,sans-serif;text-transform:uppercase}
+    #loading .campus-logo{width:min(78vw,390px,82vh);height:auto}
+    #loading[hidden]{display:none}
+    #loading progress{accent-color:#143ec6}
+    #loading small{color:#465575;font-size:14px}
+    #loading small b{color:#143ec6}
+    @media(max-height:420px){#loading{gap:8px}#loading .campus-logo{width:min(70vw,70vh)}}
+  </style>
+</head>
+<body>
+  <canvas id="world" tabindex="0" aria-label="3D campus"></canvas>
+  <div id="ui"></div>
+  <!-- Key out the charcoal matte in the supplied artwork without redrawing the seal. -->
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <filter id="campus-matte" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  4 0 4 0 -1.22"/>
+    </filter>
+  </svg>
+  <div id="loading" role="status">
+    <svg class="campus-logo" viewBox="149 105 868 293" role="img" aria-label="BITS Pilani K K Birla Goa Campus">
+      <image href="/bits-goa.png" width="1270" height="508" filter="url(#campus-matte)"/>
+    </svg>
+    <strong>Campus Simulator</strong><progress max="1" value=".06"></progress><span>Opening the campus</span>
+    <small>Made with ❤️ by <b>DevSoc</b></small>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

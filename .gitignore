@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.scratch/
+campus-source.json
+*.log
+.env*
+*.tsbuildinfo
+release/*.zip
+.wrangler/
+.dev.vars*
