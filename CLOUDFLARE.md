@@ -19,24 +19,36 @@ The **check** command runs a local dry run. **Login** opens Cloudflare sign-in. 
 
 The first deployment applies migration `v1`, creates the `CampusRoom` class and binds it as `ROOMS`. The `ASSETS` binding serves `dist/`. Keep the migration on later deploys. There are no external game servers or database credentials to configure. Build again before publishing changes. For a custom domain, point it to this same Worker.
 
-## Publish a local change on Windows
+## Deploy pushes to main
 
-Open a terminal in this project folder. Edit the files under `src`, `public`, `server` or `cloudflare` as needed. The next build replaces `dist` and the offline HTML.
+In [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages), open the existing **bits-goa-simulator** Worker. Select **Settings → Builds → Connect → GitHub**. Give the Cloudflare app access to the simulator repository. Choose **Only select repositories** when installing it. If it already has access to other projects, keep their existing selections.
 
-- To rebuild and check without publishing, run `.\deploy.cmd --dry-run`.
-- To rebuild and publish the current files, run `.\deploy.cmd`. The script stops if the build fails. Sign in with `.\cloudflare\node_modules\.bin\wrangler.cmd login` if Cloudflare asks for authentication.
-- Keep the Worker name and account the same for the same public URL. Changes to the optional Node server alone do not affect the Worker. The two backends share `server/room.mjs`.
-- To save a separate copy on GitHub, run the following after reviewing the files you changed.
+| Setting | Value |
+| --- | --- |
+| Repository | `Utkarsharma7/bits-goa-simulator` |
+| Production branch | `main` |
+| Root directory | `/` |
+| Build command | `npm --prefix cloudflare ci && npm run build` |
+| Deploy command | `npm --prefix cloudflare run deploy` |
+| Non-production branch previews | Off |
+
+Keep automatic dependency installation enabled. Cloudflare installs the root dependencies from the lockfile. The build command installs the pinned Wrangler version in `cloudflare/` and builds the app. The deploy command uses the existing [Worker configuration](wrangler.jsonc), including the multiplayer binding. Keep the default build token in Cloudflare and save the connection.
+
+Once connected, edit the project, review your changes and push to `main`. In GitHub Desktop, choose **Commit to main** and **Push origin**. From PowerShell in the project folder, the equivalent for a change to the About text is
 
 ```powershell
 git status
-git add -A
+git add -- src/panels.ts
 git diff --cached --stat
-git commit -m "Describe the change"
-git push
+git commit -m "Update the About text"
+git push origin main
 ```
 
-A Git push by itself only updates the repository in this setup. Optional [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) can connect the existing Worker to GitHub if you choose to deploy every push to the main branch.
+Stage the files you actually changed. If a change is already committed, just run `git push origin main`. Check the commit and build log in the Worker’s **Deployments** tab. A successful production deployment updates the same URL. The optional Node server is for local hosting. The Worker and Node server share `server/room.mjs`.
+
+## Manual deployment on Windows
+
+Run `.\deploy.cmd --dry-run` to check a local build, or `.\deploy.cmd` to publish the files on your machine directly. Sign in with `.\cloudflare\node_modules\.bin\wrangler.cmd login` if requested. After connecting [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), a push to `main` handles deployment without running this script.
 
 ## Play with a friend
 
