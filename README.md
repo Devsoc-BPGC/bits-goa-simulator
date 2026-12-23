@@ -95,6 +95,6 @@ The simulator generates architecture, surfaces, plants, furniture and avatars in
 
 Made with ❤️ by **DevSoc** · Main contributor **Utkarsh Sharma**. The supplied BITS Pilani Goa logo is included on the homepage and loading screen.
 
-The project draws inspiration from [Pilani Space](https://pilani.space/). The Goa world uses [OpenStreetMap](https://www.openstreetmap.org/#map=17/15.39172/73.87882), [BPGC Map](https://bpgcmap.vercel.app/), the [official BITS Goa tour](https://www.bits-goa.ac.in/bits-goa-campus/index.htm), the [student campus layout](https://swd.bits-goa.ac.in/media/SWD_InformationBooklet_23-24.pdf#page=2) and supplied Street View references. The [comparison](docs/comparison.md) explains their roles. No reference photos, tour players or Pilani game assets are included.
+The Goa world uses [OpenStreetMap](https://www.openstreetmap.org/#map=17/15.39172/73.87882), [BPGC Map](https://bpgcmap.vercel.app/), the [official BITS Goa tour](https://www.bits-goa.ac.in/bits-goa-campus/index.htm), the [student campus layout](https://swd.bits-goa.ac.in/media/SWD_InformationBooklet_23-24.pdf#page=2) and supplied Street View references. The [comparison](docs/comparison.md) explains their roles.
 
 [Map data](public/data/goa.json) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See [third-party notices](public/third-party.txt) for software and font licences.
