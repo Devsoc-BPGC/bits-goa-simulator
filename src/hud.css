@@ -1,6 +1,6 @@
 #hud,#photo-ui{--hud-gap:clamp(16px,2vw,36px);--hud-top:max(var(--hud-gap),env(safe-area-inset-top));--hud-bottom:max(calc(var(--hud-gap) + 5px),env(safe-area-inset-bottom))}
 .hud-top,.photo-top{left:var(--hud-gap);right:var(--hud-gap);top:var(--hud-top);align-items:flex-start}
-.dark-buttons button,#place,#guide,#mission,.photo-top>span,.shutter>span,#unhide{
+.dark-buttons button,#place,#guide,#mission,#prompt,.photo-top>span,.shutter>span,#unhide{
   background:var(--shade);border:1px solid #ffffff3b;color:#fffef9;box-shadow:0 3px 14px #1429221d;
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)
 }
@@ -21,6 +21,7 @@
 #radar kbd{font-size:10px;min-width:16px;height:16px}
 #guide{position:absolute;left:50%;bottom:var(--hud-bottom);transform:translateX(-50%);display:flex;gap:15px;padding:12px 17px;border-radius:24px;font-size:12px;white-space:nowrap;transition:opacity .5s}
 #guide span{display:flex;align-items:center;gap:7px}
+#prompt{position:absolute;left:50%;bottom:calc(var(--hud-bottom) + 52px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;font-size:12px;white-space:nowrap;pointer-events:none}
 .actionset{position:absolute;right:var(--hud-gap);bottom:var(--hud-bottom);gap:8px}
 #dogs{position:absolute;right:0;bottom:55px;gap:8px}
 #dogs button{color:var(--gold)}
@@ -65,7 +66,7 @@
 .touch .shutter{left:auto;transform:none;right:var(--hud-gap)}
 .touch #say{bottom:calc(var(--hud-bottom) + 185px)}
 @media(max-width:1080px){#guide{font-size:11px;gap:9px}#guide span:last-child{display:none}}
-@media(max-width:845px){#guide{display:none}.hud-top .bar{gap:6px}.hide-small{display:none}}
+@media(max-width:845px){#guide,#prompt{display:none}.hud-top .bar{gap:6px}.hide-small{display:none}}
 @media(max-width:660px){
   #hud,#photo-ui{--hud-gap:14px;--hud-top:max(17px,env(safe-area-inset-top));--hud-bottom:max(30px,calc(10px + env(safe-area-inset-bottom)))}
   .hud-top{gap:6px}
@@ -87,6 +88,6 @@
   .touch #radar{width:85px;top:calc(var(--hud-top) + 65px)}
   #stick,#fly-stick{width:100px;height:100px}
   #stick i,#fly-stick i{width:39px;height:39px}
-  #mission{top:12px}#guide{display:none}
+  #mission{top:12px}#guide,#prompt{display:none}
   .touch .actionset{flex-direction:row}.touch #dogs{bottom:71px;right:0}
 }

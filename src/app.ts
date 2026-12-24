@@ -45,7 +45,10 @@ export class Simulator{
   t=0
   last=0
   lastUI=-1
+  lastModal=-1
   lastSave=0
+  lastPrompt=''
+  raf=0
   fpsStart=0
   ticks=0
   hintTime=0
@@ -97,6 +100,10 @@ export class Simulator{
     this.show()
     window.addEventListener('resize',()=>{world.resize();this.lastUI=-1})
     window.addEventListener('pagehide',()=>{p.save();this.shared.disconnect()})
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden){cancelAnimationFrame(this.raf);this.raf=0;this.last=0}
+      else if(!this.raf)this.raf=requestAnimationFrame(this.frame)
+    })
     this.frame=this.frame.bind(this)
     const landing=new URLSearchParams(location.search).get('place')
     const start=this.places.find(q=>q.id===landing)
@@ -161,7 +168,7 @@ export class Simulator{
     this.shell.close();this.controls.reset()
     if(!this.home)el('world').focus({preventScroll:true})
     this.show()
-    this.lastUI=-1
+    this.lastUI=-1;this.lastModal=-1
   }
   enter(place=this.places[0],panorama=false){
     const fresh=this.home
@@ -417,7 +424,14 @@ export class Simulator{
     const label=m.stair?m.stair.flight.name:d<place.radius*2.25?place.name:'Near '+place.name
     if(el('nearby').textContent!==label)el('nearby').textContent=label
     if(d<place.radius&&!this.shell.active&&!m.flight&&!m.stair&&arrived(m.land,m.p,m.level,place))this.discover(place)
-    el('dogs').hidden=m.level!=='ground'||!!m.stair||this.life.nearest(m.p).d>32
+    const nearDog=m.level==='ground'&&!m.stair?this.life.nearest(m.p):null
+    el('dogs').hidden=!nearDog||nearDog.d>32
+    const prompt=el('prompt')
+    let nextPrompt=''
+    if(nearDog&&nearDog.d<3.45)nextPrompt=key('R')+' Pet '+esc(nearDog.dog.name)
+    else if(d<place.radius&&!m.stair&&arrived(m.land,m.p,m.level,place))nextPrompt=key('E')+' '+esc(place.name)+' info'
+    if(nextPrompt!==this.lastPrompt){this.lastPrompt=nextPrompt;prompt.innerHTML=nextPrompt}
+    prompt.hidden=!nextPrompt
     el('guide').style.opacity=this.t<this.hintTime&&!this.guide.goal?'1':'0'
     if(!this.hidden){
       this.guide.hud(this.world.camera)
@@ -425,6 +439,7 @@ export class Simulator{
     }
   }
   frame(now:number){
+    if(document.hidden){this.raf=0;return}
     const w=this.world,m=this.player,cam=w.camera,p=this.user
     const dt=this.last?clamp((now-this.last)/1000,0,.1):0
     this.last=now;this.t+=dt
@@ -434,7 +449,8 @@ export class Simulator{
       this.life.update(dt,this.t,m.p,cam,p.people)
       w.render(target,158,this.t,dt)
     }else{
-      if(!this.shell.active){
+      const modal=!!this.shell.active
+      if(!modal){
         const before=m.distance
         const riding=m.bike
         m.step(dt,this.controls.read())
@@ -450,9 +466,12 @@ export class Simulator{
       if(this.avatar.root.visible)this.avatar.animate(m,this.t)
       this.guide.marks.visible=!m.flight&&!this.hidden&&this.guide.path.length>1&&!m.stair
       this.shared.update(this.t,dt,cam)
-      this.life.update(dt,this.t,m.p,cam,p.people)
-      w.render(m.flight?[cam.position.x,cam.position.z]:m.p,m.flight?140:65,this.t,dt)
-      if(this.t-this.lastUI>.08&&!m.flight){this.hud();this.lastUI=this.t}
+      if(!modal||this.t-this.lastModal>=.066){
+        if(modal)this.lastModal=this.t
+        else this.life.update(dt,this.t,m.p,cam,p.people)
+        w.render(m.flight?[cam.position.x,cam.position.z]:m.p,m.flight?140:65,this.t,dt)
+      }
+      if(!modal&&this.t-this.lastUI>.08&&!m.flight){this.hud();this.lastUI=this.t}
       if(this.t-this.lastSave>12){p.save();this.lastSave=this.t}
     }
     this.sound.update(this.t,p.weather,w.sky.night,m)
@@ -465,6 +484,6 @@ export class Simulator{
       }
       this.fpsStart=now;this.ticks=0
     }
-    requestAnimationFrame(this.frame)
+    this.raf=requestAnimationFrame(this.frame)
   }
 }

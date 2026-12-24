@@ -31,6 +31,7 @@ export class Shell{
         <div id="say" aria-live="polite"></div>
         <button id="radar" data-do="map" title="Open campus map (M)" aria-label="Open campus map"><canvas id="mini"></canvas>
         <span>${icon('Map',15)} Map ${key('M')}</span></button>
+        <div id="prompt" class="desktop" hidden></div>
         <div id="guide" class="desktop">
           <span>${key('WASD')} Move</span><span>Drag to look</span><span>${key('Shift')} Run</span><span>${key('Space')} Jump</span>
         </div>
