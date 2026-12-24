@@ -40,11 +40,13 @@ export class Shared {
   private retryTimer=0
   private heartbeat=0
   private deadline=0
+  private dropped=false
   muted=new Set<string>()
   constructor(scene:T.Scene,profile:Profile,player:Pose,sync:(change:string)=>void){
     this.scene=scene;this.sync=sync;this.profile=profile;this.player=player
     const hint=new URLSearchParams(location.search).get('room')?.toLowerCase()
     if(hint&&/^[a-z0-9-]{1,30}$/.test(hint))this.room=hint
+    if(typeof window!=='undefined')window.addEventListener('online',()=>{if(this.dropped&&this.status==='solo')this.join(this.room)})
   }
   get count(){return this.peers.size+1}
   get online(){return this.status==='connected'}
@@ -76,7 +78,7 @@ export class Shared {
           this.deadline=window.setTimeout(()=>{if(this.ws===sock)sock.close()},12300)
         },25000)
         this.id=data.id;this.room=data.room
-        this.status='connected'
+        this.status='connected';this.dropped=false
         this.scores=data.scores;this.notes=data.notes
         data.peers.forEach((p:Visitor)=>this.add(p))
         this.sync('welcome')
@@ -107,7 +109,7 @@ export class Shared {
         this.status='connecting'
         this.retryTimer=window.setTimeout(()=>this.open(),delay)
         this.sync('status')
-      }else{this.disconnect();this.sync('offline')}
+      }else{this.disconnect();this.dropped=recover;this.sync('offline')}
     }
   }
   add(v:Visitor){
@@ -142,7 +144,7 @@ export class Shared {
   }
   disconnect(){
     this.clearTimers()
-    this.retry=0
+    this.retry=0;this.dropped=false
     const socket=this.ws
     this.ws=null;this.id='';this.status='solo'
     if(socket)socket.close()

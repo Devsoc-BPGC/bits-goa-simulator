@@ -26,7 +26,7 @@ export function people(shell:Shell,net:Shared){
         <button class="secondary" data-do="meet" data-id="${esc(id)}">Meet</button></div>`).join('')}
       </div>
       <div class="button-row"><button class="secondary" data-do="notes">Notice board</button><button class="primary" data-do="chat">${icon('MessageCircle',16)} Chat</button></div>
-      <button data-do="leave" class="leave">Leave room</button>`,'','Shared campus · '+net.count+' online')
+      <button data-do="leave" class="leave">Leave room</button>`,'','Shared campus · '+net.count+'/24 online')
   }
 }
 export function conversations(shell:Shell,net:Shared,notes:boolean){
