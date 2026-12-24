@@ -351,12 +351,13 @@ export class Simulator{
         break
       case 'biscuit':{
         const count=this.life.toss(m.p,m.yaw,this.t)
+        if(count)this.sound.bark()
         s.notify(count?'Here they come!':'No dogs close by','Cookie',1700);break
       }
       case 'pet':{
         const {dog,d}=this.life.nearest(m.p)
         if(d>3.45)s.notify('Move closer or toss a biscuit with V.','PawPrint')
-        else{dog.happy=this.t+3.3;m.gesture();p.dogs.add(dog.name);p.save();s.notify(dog.name+' says hello!','Heart')}
+        else{dog.happy=this.t+3.3;m.gesture();this.sound.bark();p.dogs.add(dog.name);p.save();s.notify(dog.name+' says hello!','Heart')}
         break
       }
       case 'view':m.zoom=m.zoom===0?4.5:0;this.show();break
@@ -474,7 +475,8 @@ export class Simulator{
       if(!modal&&this.t-this.lastUI>.08&&!m.flight){this.hud();this.lastUI=this.t}
       if(this.t-this.lastSave>12){p.save();this.lastSave=this.t}
     }
-    this.sound.update(this.t,p.weather,w.sky.night,m)
+    const {x:ex,y:ey,z:ez}=cam.position
+    this.sound.update(this.t,p.weather,w.sky.night,m,w.land.insideBuilding(ex,ey,ez),w.land.sheltered(ex,ey,ez))
     if(!this.fpsStart)this.fpsStart=now
     this.ticks++
     if(now-this.fpsStart>=1000){
