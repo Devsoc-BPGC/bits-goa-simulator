@@ -121,14 +121,18 @@ export class Guide {
     if(!this.goal)return
     const a=this.active,next=this.path[1]||this.goal.at
     const distanceLeft=this.noRoute?distance(this.player.p,this.goal.at):routeLength([this.player.p,...this.path.slice(1)])+this.rest
-    el('route-length').textContent=(a?(a.index+1)+'/'+a.trail.stops.length+' · '+duration(a.time)+' · ':'')+metre(distanceLeft)+(this.noRoute?' direct':'')
+    const eta=Math.max(1,Math.round(distanceLeft/(this.player.bike?8.2:3.55)))
+    const etaText=eta<60?eta+'s':Math.round(eta/60)+'m'
+    el('route-length').textContent=(a?(a.index+1)+'/'+a.trail.stops.length+' · '+duration(a.time)+' · ':'')+metre(distanceLeft)+' (~'+etaText+')'+(this.noRoute?' direct':'')
     el('turn').style.transform='rotate('+(bearing(this.player.p,next)-this.player.yaw)+'rad)'
     const [x,z]=this.pending?.at||this.goal.at
     const anchor=pinVec.set(x,this.player.land.deckHeight(this.level,[x,z])+2.25,z).project(cam),pin=el('route-pin')
-    pin.hidden=!!this.player.stair||anchor.z>=1||anchor.z<0||Math.abs(anchor.x)>.91||Math.abs(anchor.y)>.63
+    pin.hidden=!!this.player.stair
     if(!pin.hidden){
+      if(anchor.z>=1){anchor.x=-anchor.x;anchor.y=-1}
+      const px=Math.min(.91,Math.max(-.91,anchor.x)),py=Math.min(.63,Math.max(-.86,anchor.y))
       if(!pin.childElementCount)pin.innerHTML=icon('MapPin',32)
-      pin.style.transform=`translate(${(anchor.x+1)*innerWidth*.5}px,${(1-anchor.y)*innerHeight*.5}px) translate(-50%,-100%)`
+      pin.style.transform=`translate(${(px+1)*innerWidth*.5}px,${(1-py)*innerHeight*.5}px) translate(-50%,-100%)`
     }
   }
 }
