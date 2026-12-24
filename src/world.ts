@@ -80,6 +80,7 @@ export class World{
   setQuality(q:Quality){
     this.quality=q
     this.renderer.shadowMap.enabled=q!=='Fast'
+    this.sky.setShadowSize(q==='High'?2048:1024)
     this.sky.span=0;this.resize()
   }
   lobby(i:number,t:number){
