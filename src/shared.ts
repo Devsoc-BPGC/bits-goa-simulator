@@ -7,7 +7,8 @@ export interface Profile{name:string;batch:string;outfit:Outfit}
 export interface Message{id:string;name:string;text:string}
 export interface Score{id:string;name:string;seconds:number;trail:string}
 interface Visitor extends Profile,Pose {id:string;level:Floor}
-interface Peer {state:Visitor;target:Visitor;avatar:Avatar;tag:HTMLElement;speaking?:number}
+interface Peer {state:Visitor;target:Visitor;avatar:Avatar;tag:HTMLElement;tagSpan:HTMLSpanElement;speaking?:number}
+const tagVec=new T.Vector3()
 export function campusEndpoint(page:string,room:string){
   const url=new URL('/campus',page)
   if(!['http:','https:'].includes(url.protocol))throw Error('Offline campus')
@@ -89,7 +90,7 @@ export class Shared {
       }else if(data.type==='chat'&&!this.muted.has(data.id)){
         this.messages.push(data);this.messages=this.messages.slice(-75)
         const p=this.peers.get(data.id)
-        if(p){p.tag.querySelector('span')!.textContent=data.text;p.speaking=performance.now()+5600}
+        if(p){p.tagSpan.textContent=data.text;p.speaking=performance.now()+5600}
         this.sync('chat')
       }else if(data.type==='notes'){this.notes=data.notes.filter((m:Message)=>!this.muted.has(m.id));this.sync('notes')}
       else if(data.type==='scores'){this.scores=data.scores;this.sync('scores')}
@@ -115,7 +116,8 @@ export class Shared {
     tag.className='nametag'
     tag.innerHTML=`<span></span><b>${esc(v.name)}${v.batch?' · '+esc(v.batch):''}</b>`
     el('overlay-labels').append(tag)
-    this.peers.set(v.id,{state:{...v},target:v,avatar:new Avatar(this.scene,v.outfit),tag})
+    const tagSpan=tag.querySelector('span')!
+    this.peers.set(v.id,{state:{...v},target:v,avatar:new Avatar(this.scene,v.outfit),tag,tagSpan})
   }
   remove(id:string){
     const p=this.peers.get(id)
@@ -155,7 +157,7 @@ export class Shared {
       this.messages=this.messages.filter(m=>m.id!==id)
       this.notes=this.notes.filter(n=>n.id!==id)
       const peer=this.peers.get(id)
-      if(peer)peer.tag.querySelector('span')!.textContent=''
+      if(peer)peer.tagSpan.textContent=''
     }
     this.sync('roster')
   }
@@ -168,7 +170,7 @@ export class Shared {
       }
       this.next=t+.071
     }
-    for(const {state:s,target:q,avatar,tag,speaking} of this.peers.values()){
+    for(const {state:s,target:q,avatar,tag,tagSpan,speaking} of this.peers.values()){
       const k=distance(s.p,q.p)>13?1:1-Math.exp(-dt*15)
       s.p=lerp(s.p,q.p,k)
       s.h=approach(s.h,q.h,15,dt)
@@ -178,10 +180,10 @@ export class Shared {
       const d=distance([cam.position.x,cam.position.z],s.p)
       avatar.root.visible=d<220
       if(avatar.root.visible)avatar.animate(s,t)
-      const pt=new T.Vector3(s.p[0],s.h+2.42,s.p[1]).project(cam)
+      const pt=tagVec.set(s.p[0],s.h+2.42,s.p[1]).project(cam)
       tag.hidden=d>58||pt.z>=1||pt.z<0||Math.abs(pt.x)>1||Math.abs(pt.y)>1
       if(!tag.hidden)tag.style.transform=`translate(${(pt.x+1)*innerWidth*.5}px,${(1-pt.y)*innerHeight*.5}px) translate(-50%,-100%)`
-      if(speaking&&performance.now()>speaking)tag.querySelector('span')!.textContent=''
+      if(speaking&&performance.now()>speaking)tagSpan.textContent=''
     }
   }
 }

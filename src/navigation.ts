@@ -9,6 +9,8 @@ import {bearing} from './motion.ts'
 import {metre} from './map.ts'
 import {el,icon,round} from './view.ts'
 
+const markMat=new T.Matrix4(),markRot=new T.Matrix4()
+const pinVec=new T.Vector3()
 type Active={trail:Trail;index:number;time:number}
 export class Guide {
   goal?:Place
@@ -67,9 +69,9 @@ export class Guide {
     let count=0
     eachStep(this.path,3.45,(p,a)=>{
       if(count>=320)return
-      const mat=new T.Matrix4().makeRotationY(-a-Math.PI/2).multiply(new T.Matrix4().makeRotationX(Math.PI/2))
-      mat.setPosition(p[0],this.player.land.deckHeight(this.level,p)+.18,p[1])
-      this.marks.setMatrixAt(count++,mat)
+      markMat.makeRotationY(-a-Math.PI/2).multiply(markRot.makeRotationX(Math.PI/2))
+      markMat.setPosition(p[0],this.player.land.deckHeight(this.level,p)+.18,p[1])
+      this.marks.setMatrixAt(count++,markMat)
     },1.8)
     this.marks.count=count
     this.marks.instanceMatrix.needsUpdate=true
@@ -122,7 +124,7 @@ export class Guide {
     el('route-length').textContent=(a?(a.index+1)+'/'+a.trail.stops.length+' · '+duration(a.time)+' · ':'')+metre(distanceLeft)+(this.noRoute?' direct':'')
     el('turn').style.transform='rotate('+(bearing(this.player.p,next)-this.player.yaw)+'rad)'
     const [x,z]=this.pending?.at||this.goal.at
-    const anchor=new T.Vector3(x,this.player.land.deckHeight(this.level,[x,z])+2.25,z).project(cam),pin=el('route-pin')
+    const anchor=pinVec.set(x,this.player.land.deckHeight(this.level,[x,z])+2.25,z).project(cam),pin=el('route-pin')
     pin.hidden=!!this.player.stair||anchor.z>=1||anchor.z<0||Math.abs(anchor.x)>.91||Math.abs(anchor.y)>.63
     if(!pin.hidden){
       if(!pin.childElementCount)pin.innerHTML=icon('MapPin',32)
