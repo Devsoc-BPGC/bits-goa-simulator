@@ -58,3 +58,60 @@ test('two visitors meet, chat, share a score and leave while another room stays 
   assert.equal(rooms.get('quiet').notes.length,0)
   assert.equal(rooms.get('quiet').scores.length,0)
 })
+test('room handles heartbeat, profile updates, best scores, note replacement and oversized messages',async t=>{
+  const server=createServer()
+  const {rooms}=attachCampus(server)
+  server.listen(0,'127.0.0.1')
+  await once(server,'listening')
+  const home='127.0.0.1:'+server.address().port
+  const sockets=[]
+  t.after(()=>{for(const s of sockets)s.terminate();server.close()})
+  const wait=(s,type)=>new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(Error(type+' timed out')),3000)
+    function onData(data){
+      const raw=data.toString()
+      if(type==='pong'&&raw==='pong'){clearTimeout(timer);s.off('message',onData);resolve('pong');return}
+      if(raw==='pong')return
+      const packet=JSON.parse(raw)
+      if(packet.type!==type)return
+      clearTimeout(timer);s.off('message',onData);resolve(packet)
+    }
+    s.on('message',onData)
+  })
+  const connect=async(name)=>{
+    const s=new WebSocket('ws://'+home+'/campus',{origin:'http://'+home})
+    sockets.push(s)
+    await once(s,'open')
+    const hello=wait(s,'hello')
+    s.send(JSON.stringify({type:'join',p:[0,0],name,room:'edge-test'}))
+    return [s,await hello]
+  }
+  const [a,first]=await connect('Asha')
+  const [b]=await connect('Kabir')
+  const pong=wait(a,'pong')
+  a.send('ping')
+  assert.equal(await pong,'pong')
+  const profilePush=wait(b,'arrive')
+  a.send(JSON.stringify({type:'profile',name:'Asha K',batch:'2025',outfit:{tone:2,shirt:3,hair:1,bag:2}}))
+  assert.equal((await profilePush).peer.name,'Asha K')
+  const firstScore=wait(b,'scores')
+  a.send(JSON.stringify({type:'score',trail:'sprint',seconds:45.2}))
+  assert.equal((await firstScore).scores[0].seconds,45.2)
+  a.send(JSON.stringify({type:'score',trail:'sprint',seconds:59.9}))
+  const firstNote=wait(b,'notes')
+  a.send(JSON.stringify({type:'note',text:'First note'}))
+  assert.equal((await firstNote).notes.length,1)
+  await new Promise(r=>setTimeout(r,680))
+  const secondNote=wait(b,'notes')
+  a.send(JSON.stringify({type:'note',text:'Updated note'}))
+  const updated=(await secondNote).notes
+  assert.equal(updated.length,1)
+  assert.equal(updated[0].text,'Updated note')
+  assert.equal(rooms.get('edge-test').scores.length,1)
+  assert.equal(rooms.get('edge-test').scores[0].seconds,45.2)
+  const closed=once(a,'close')
+  a.send('x'.repeat(2100))
+  const [code]=await closed
+  assert.ok(code===1008||code===1009)
+  assert.equal(first.room,'edge-test')
+})
