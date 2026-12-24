@@ -118,19 +118,15 @@
 
 .coast-bar .campus-logo{width:clamp(149px,min(17vw,18vh),228px);height:auto;display:block}
 .coast-bar h1 span{border-left:1px solid #12254b42;padding-left:12px;text-transform:uppercase}
-.coast-credits{display:flex;align-items:center;gap:14px;min-height:35px;font-size:12px;color:#465575}
+.coast-credits{display:flex;align-items:center;min-height:35px;font-size:12px;color:#465575}
 .coast-credits strong{color:var(--sea)}
-.coast-credits span+span{border-left:1px solid #12254b40;padding-left:14px}
 @media(max-width:1090px){.coast-bar h1 span{display:none}}
 @media(max-width:640px){
- .coast-credits{flex-wrap:wrap;justify-content:center;gap:2px 8px;padding:8px 0 21px;font-size:11px}
- .coast-credits span+span{padding-left:8px}
+ .coast-credits{justify-content:center;padding:8px 0 21px;font-size:11px}
  #home:not([hidden])~#corner-credit{right:0;left:0;text-align:center;font-size:10px;bottom:calc(4px + env(safe-area-inset-bottom))}
 }
 @media(max-width:400px){
  .coast-bar .campus-logo{width:min(44vw,156px)}
- .coast-credits{flex-direction:column}
- .coast-credits span+span{padding:0;border:0}
 }
 @media(max-height:570px){
  .coast-bar .campus-logo{width:116px}

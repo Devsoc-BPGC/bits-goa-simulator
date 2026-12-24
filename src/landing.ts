@@ -53,7 +53,6 @@ export function landing(){
         </button>`).join('')}</nav>
       <div class="coast-credits">
         <span>Made with ❤️ by <strong>DevSoc</strong></span>
-        <span>Main Contributors: <strong>Utkarsh Sharma</strong></span>
       </div>
     </footer>
   </div>`

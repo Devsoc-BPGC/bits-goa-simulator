@@ -87,13 +87,16 @@ export function controlsPanel(shell:Shell){
 }
 
 export function creditsPanel(shell:Shell,inGame:boolean){
+  const contributors=['Utkarsh Sharma', 'Satvik Jain', 'Tanay Sheth', 'Rishika Gupta', 'Satvik Srinivas', 'Anvesh Srivastava', 'Umang Goel']
   shell.modal('credits','Credits',`
     <a class="devsoc-credit" href="https://devsoc.club/" target="_blank" rel="noopener noreferrer" aria-label="Visit DevSoc (opens in a new tab)">
       <span>Made with ❤️ by<strong>DevSoc ${icon('ArrowUpRight',22)}</strong></span>
       ${logo}
     </a>
-    <h3 class="section-title">Main contributors</h3>
-    <strong class="contributor-name">Utkarsh Sharma</strong>
+    <h3 class="section-title" id="contributors-title">Main contributors</h3>
+    <ul class="contributors" aria-labelledby="contributors-title">
+      ${contributors.map(name=>`<li>${esc(name)}</li>`).join('')}
+    </ul>
     <div class="button-row">${action('settings',inGame?'Back to campus menu':'Back to settings','ArrowLeft')}</div>`)
 }
 

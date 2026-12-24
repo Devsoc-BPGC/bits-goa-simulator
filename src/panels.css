@@ -79,7 +79,8 @@
 .devsoc-credit .ico{color:var(--gold)}
 .devsoc-credit .brand-icon{flex:none}
 .devsoc-credit:hover,.devsoc-credit:focus-visible{background:var(--green)}
-.contributor-name{display:block;font:700 22px/1.2 Space,DM,sans-serif;letter-spacing:-.04em}
+.contributors{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));column-gap:18px;padding:0}
+.contributors li{padding:8px 0;border-top:1px solid #e3e6d9;color:var(--ink);font:700 17px/1.25 Space,DM,sans-serif;letter-spacing:-.025em}
 #panel.licenses{width:min(730px,100%)}
 .licenses pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;user-select:text}
 @media(max-width:600px){

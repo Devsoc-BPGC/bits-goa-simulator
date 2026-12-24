@@ -31,6 +31,9 @@ test('menu, keyboard, touch, maps, weather, settings, passport and camera operat
   const key=(code,event='keydown')=>win.dispatchEvent(new win.KeyboardEvent(event,{key:code,code,bubbles:true,cancelable:true}))
   step()
   assert.equal(el('home').hidden,false)
+  const contributors=['Utkarsh Sharma', 'Satvik Jain', 'Tanay Sheth', 'Rishika Gupta', 'Satvik Srinivas', 'Anvesh Srivastava', 'Umang Goel']
+  assert.equal(document.querySelector('#home .coast-credits').textContent.trim(),'Made with ❤️ by DevSoc')
+  for(const name of contributors)assert.ok(!el('home').textContent.includes(name))
   const checkAbout=()=>{
     click('about')
     assert.equal(sim.shell.active,'about')
@@ -52,7 +55,7 @@ test('menu, keyboard, touch, maps, weather, settings, passport and camera operat
     assert.equal(link.target,'_blank')
     assert.ok(link.relList.contains('noopener')&&link.relList.contains('noreferrer'))
     assert.equal(document.querySelector('#panel h3').textContent,'Main contributors')
-    assert.equal(document.querySelector('#panel .contributor-name').textContent,'Utkarsh Sharma')
+    assert.deepEqual(Array.from(document.querySelectorAll('#panel .contributors li'),item=>item.textContent),contributors)
     click('settings')
     assert.equal(el('panel-title').textContent,title)
     assert.ok(button('licenses')&&button('extract'))
