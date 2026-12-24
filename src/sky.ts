@@ -68,7 +68,7 @@ export class Sky {
   sun=new T.DirectionalLight(0xffffff,2.4)
   hemi=new T.HemisphereLight(0xfffdf0,0xffd8c5,1.92)
   dome:T.Mesh<T.SphereGeometry,T.ShaderMaterial>
-  rain:T.LineSegments<T.BufferGeometry,T.LineBasicMaterial>
+  rain:T.LineSegments<T.BufferGeometry,T.ShaderMaterial>
   focus=new T.Vector3(1e4,0,1e4)
   hours=16.75
   weather:Weather='Clear'
@@ -102,16 +102,43 @@ export class Sky {
     this.sun.shadow.bias=-.00031
     this.sun.shadow.normalBias=.092
     this.sun.shadow.radius=2
-    const pos:number[]=[]
+    const pos:number[]=[],tip:number[]=[]
     for(let i=0;i<2300;i++){
       const x=rng()*62-31,y=rng()*36,z=rng()*62-31
-      pos.push(x,y,z,x-.067,y-.51,z+.065)
+      pos.push(x,y,z,x-.067,y,z+.065)
+      tip.push(0,1)
     }
-    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
-    this.rain=new T.LineSegments(geo,new T.LineBasicMaterial({color:'#c6e6fe',transparent:true,opacity:.47,depthWrite:false}))
+    const geo=new T.BufferGeometry()
+    geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+    geo.setAttribute('tip',new T.Float32BufferAttribute(tip,1))
+    const rainMat=new T.ShaderMaterial({
+      uniforms:{clock:{value:0}},
+      vertexShader:`
+        attribute float tip;
+        uniform float clock;
+        void main(){
+          float y=mod(position.y-clock*22.,36.)-tip*.52;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(position.x,y,position.z,1.);
+        }
+      `,
+      fragmentShader:`
+        void main(){
+          gl_FragColor=vec4(.776,.902,.996,.47);
+        }
+      `,
+      transparent:true,depthWrite:false,fog:false
+    })
+    this.rain=new T.LineSegments(geo,rainMat)
     this.rain.frustumCulled=false
     scene.add(this.rain)
     this.set(this.hours,this.weather)
+  }
+  setShadowSize(size:number){
+    if(this.sun.shadow.mapSize.x===size)return
+    this.sun.shadow.mapSize.set(size,size)
+    this.sun.shadow.map?.dispose()
+    this.sun.shadow.map=null
+    this.span=0
   }
   set(hour:number,weather:Weather){
     this.hours=hour;this.weather=weather
@@ -166,12 +193,7 @@ export class Sky {
     }
     if(this.rain.visible){
       this.rain.position.copy(cam.position);this.rain.position.y-=8
-      const p=this.rain.geometry.attributes.position
-      for(let i=0;i<p.count;i+=2){
-        const y=(p.getY(i)+36-22*dt)%36
-        p.setY(i,y);p.setY(i+1,y-.52)
-      }
-      p.needsUpdate=true
+      this.rain.material.uniforms.clock.value=t
     }
   }
 }

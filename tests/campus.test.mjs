@@ -345,3 +345,31 @@ test('spatial batches retain visible detail through turns, nearby movement and s
     }
   }
 })
+test('monsoon rain uses shader attributes and shadow map scales with quality',()=>{
+  const {sky,camera}=setup
+  const pos=sky.rain.geometry.getAttribute('position')
+  const tip=sky.rain.geometry.getAttribute('tip')
+  assert.ok(pos.count>=4600)
+  assert.equal(tip.count,pos.count)
+  assert.ok(sky.rain.material.uniforms?.clock)
+  sky.set(16,'Monsoon')
+  sky.update(camera,[0,0],65,12.5,.016)
+  assert.equal(sky.rain.material.uniforms.clock.value,12.5)
+  sky.setShadowSize(1024)
+  assert.equal(sky.sun.shadow.mapSize.x,1024)
+  sky.setShadowSize(2048)
+  assert.equal(sky.sun.shadow.mapSize.x,2048)
+  sky.set(16,'Clear')
+})
+test('static campus geometry stays within batch and triangle budgets',t=>{
+  let meshes=0,triangles=0
+  setup.group.traverse(o=>{
+    if(!o.isMesh)return
+    meshes++
+    const count=o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count
+    triangles+=(o.isInstancedMesh?o.count:1)*Math.floor(count/3)
+  })
+  assert.ok(meshes<2000,'expected < 2000 static meshes, got '+meshes)
+  assert.ok(triangles<2500000,'expected < 2.5M static triangles, got '+triangles)
+  t.diagnostic(meshes+' static meshes, '+Math.round(triangles/1000)+'k triangles')
+})

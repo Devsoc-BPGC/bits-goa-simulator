@@ -9,6 +9,8 @@ import {bearing} from './motion.ts'
 import {metre} from './map.ts'
 import {el,icon,round} from './view.ts'
 
+const markMat=new T.Matrix4(),markRot=new T.Matrix4()
+const pinVec=new T.Vector3()
 type Active={trail:Trail;index:number;time:number}
 export class Guide {
   goal?:Place
@@ -67,9 +69,9 @@ export class Guide {
     let count=0
     eachStep(this.path,3.45,(p,a)=>{
       if(count>=320)return
-      const mat=new T.Matrix4().makeRotationY(-a-Math.PI/2).multiply(new T.Matrix4().makeRotationX(Math.PI/2))
-      mat.setPosition(p[0],this.player.land.deckHeight(this.level,p)+.18,p[1])
-      this.marks.setMatrixAt(count++,mat)
+      markMat.makeRotationY(-a-Math.PI/2).multiply(markRot.makeRotationX(Math.PI/2))
+      markMat.setPosition(p[0],this.player.land.deckHeight(this.level,p)+.18,p[1])
+      this.marks.setMatrixAt(count++,markMat)
     },1.8)
     this.marks.count=count
     this.marks.instanceMatrix.needsUpdate=true
@@ -119,14 +121,18 @@ export class Guide {
     if(!this.goal)return
     const a=this.active,next=this.path[1]||this.goal.at
     const distanceLeft=this.noRoute?distance(this.player.p,this.goal.at):routeLength([this.player.p,...this.path.slice(1)])+this.rest
-    el('route-length').textContent=(a?(a.index+1)+'/'+a.trail.stops.length+' · '+duration(a.time)+' · ':'')+metre(distanceLeft)+(this.noRoute?' direct':'')
+    const eta=Math.max(1,Math.round(distanceLeft/(this.player.bike?8.2:3.55)))
+    const etaText=eta<60?eta+'s':Math.round(eta/60)+'m'
+    el('route-length').textContent=(a?(a.index+1)+'/'+a.trail.stops.length+' · '+duration(a.time)+' · ':'')+metre(distanceLeft)+' (~'+etaText+')'+(this.noRoute?' direct':'')
     el('turn').style.transform='rotate('+(bearing(this.player.p,next)-this.player.yaw)+'rad)'
     const [x,z]=this.pending?.at||this.goal.at
-    const anchor=new T.Vector3(x,this.player.land.deckHeight(this.level,[x,z])+2.25,z).project(cam),pin=el('route-pin')
-    pin.hidden=!!this.player.stair||anchor.z>=1||anchor.z<0||Math.abs(anchor.x)>.91||Math.abs(anchor.y)>.63
+    const anchor=pinVec.set(x,this.player.land.deckHeight(this.level,[x,z])+2.25,z).project(cam),pin=el('route-pin')
+    pin.hidden=!!this.player.stair
     if(!pin.hidden){
+      if(anchor.z>=1){anchor.x=-anchor.x;anchor.y=-1}
+      const px=Math.min(.91,Math.max(-.91,anchor.x)),py=Math.min(.63,Math.max(-.86,anchor.y))
       if(!pin.childElementCount)pin.innerHTML=icon('MapPin',32)
-      pin.style.transform=`translate(${(anchor.x+1)*innerWidth*.5}px,${(1-anchor.y)*innerHeight*.5}px) translate(-50%,-100%)`
+      pin.style.transform=`translate(${(px+1)*innerWidth*.5}px,${(1-py)*innerHeight*.5}px) translate(-50%,-100%)`
     }
   }
 }

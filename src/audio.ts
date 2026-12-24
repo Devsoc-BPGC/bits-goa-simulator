@@ -45,12 +45,15 @@ export class Soundscape {
   }
   chime(){this.note(523,524,.41,.18);this.note(784,785,.58,.14,.093)}
   bell(){this.note(1280,1273,.54,.22);this.note(1918,1912,.64,.13,.06)}
-  update(t:number,w:Weather,night:number,pose:Pose){
+  bark(){this.note(360,240,.08,.18);this.note(420,270,.09,.15,.11)}
+  update(t:number,w:Weather,night:number,pose:Pose,indoor=false,sheltered=false){
     if(!this.ctx||!this.enabled)return
     const ac=this.ctx
-    this.wind!.frequency.setTargetAtTime(w==='Monsoon'?5900:555+pose.speed*60+Math.sin(t*.39)*137,ac.currentTime,.38)
-    this.air!.gain.setTargetAtTime(w==='Monsoon'?.24:.106+.035*Math.cos(.6*t)+.006*pose.speed,ac.currentTime,.3)
-    if(t>this.nextBird){
+    const freq=indoor?280:w==='Monsoon'?(sheltered?1150:5900):555+pose.speed*60+Math.sin(t*.39)*137
+    const air=indoor?.04:w==='Monsoon'?(sheltered?.16:.24):.106+.035*Math.cos(.6*t)+.006*pose.speed
+    this.wind!.frequency.setTargetAtTime(freq,ac.currentTime,.38)
+    this.air!.gain.setTargetAtTime(air,ac.currentTime,.3)
+    if(!indoor&&t>this.nextBird){
       const freq=night>.75?4300:2220+Math.random()*804
       this.note(freq,freq*1.31,.16,.046)
       this.note(freq*1.21,freq*.92,.21,.034,.15)
@@ -59,9 +62,9 @@ export class Soundscape {
     if(pose.speed>.35&&pose.air===0&&this.step!==Math.floor(pose.phase/Math.PI)){
       this.step=Math.floor(pose.phase/Math.PI)
       const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),g=ac.createGain()
-      src.buffer=this.noise!;filter.type='lowpass';filter.frequency.value=pose.bike?2450:640
-      g.gain.setValueAtTime(pose.bike?.104:.56,ac.currentTime)
-      g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+(pose.bike?.043:.16))
+      src.buffer=this.noise!;filter.type='lowpass';filter.frequency.value=pose.bike?2450:indoor?920:640
+      g.gain.setValueAtTime(pose.bike?.104:indoor?.42:.56,ac.currentTime)
+      g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+(pose.bike?.043:indoor?.11:.16))
       src.connect(filter);filter.connect(g);g.connect(this.master!);src.start(0,Math.random());src.stop(ac.currentTime+.2)
     }
   }
