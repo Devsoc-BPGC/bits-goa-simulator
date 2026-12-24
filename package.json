@@ -6,12 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "node scripts/licenses.mjs && tsc --noEmit && vite build && node scripts/portable.mjs",
-    "compare": "node scripts/comparison.mjs",
-    "proof": "node scripts/proof.mjs",
     "format": "prettier --write src scripts server tests vite.config.mjs",
     "preview": "vite preview",
     "start": "node server/index.mjs",
-    "map": "node scripts/map.mjs",
     "verify": "npm run build && npm test && node --test tests/distribution.mjs",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs"
   },
